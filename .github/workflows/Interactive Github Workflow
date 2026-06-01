@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive GitHub Workflow Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f5f1e8;
+      --paper:#fffaf0;
+      --ink:#16120f;
+      --muted:#6a6258;
+      --line:#d7cfc3;
+      --accent:#9b2c2c;
+      --accent-2:#1f4d3d;
+      --accent-3:#b7791f;
+      --shadow:0 20px 60px rgba(22,18,15,.12);
+      --radius:24px;
+      --radius-sm:14px;
+      --max:1280px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(183,121,31,.08), transparent 28%),
+        radial-gradient(circle at 90% 20%, rgba(31,77,61,.09), transparent 24%),
+        linear-gradient(180deg, #f8f4ec 0%, #f1ebdf 100%);
+      color:var(--ink);
+      font-family:"Space Grotesk", sans-serif;
+      line-height:1.5;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background-image:
+        linear-gradient(rgba(22,18,15,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22,18,15,.03) 1px, transparent 1px);
+      background-size:24px 24px;
+      mask-image:linear-gradient(to bottom, rgba(0,0,0,.25), transparent 80%);
+    }
+
+    .wrap{
+      width:min(calc(100% - 32px), var(--max));
+      margin-inline:auto;
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      font-size:.82rem;
+      text-transform:uppercase;
+      letter-spacing:.18em;
+      color:var(--accent-2);
+      border:1px solid rgba(31,77,61,.18);
+      padding:10px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.55);
+      backdrop-filter:blur(10px);
+    }
+
+    .eyebrow::before{
+      content:"";
+      width:8px;height:8px;border-radius:50%;
+      background:var(--accent);
+      box-shadow:0 0 0 5px rgba(155,44,44,.08);
+    }
+
+    header{
+      padding:28px 0 18px;
+    }
+
+    nav{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:14px 18px;
+      border:1px solid rgba(22,18,15,.08);
+      border-radius:999px;
+      background:rgba(255,250,240,.72);
+      backdrop-filter:blur(14px);
+      box-shadow:var(--shadow);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:700;
+      letter-spacing:.02em;
+    }
+
+    .seal{
+      width:42px;height:42px;border-radius:50%;
+      display:grid;place-items:center;
+      background:
+        radial-gradient(circle at 30% 30%, #f6d08a, #b7791f 65%, #7a4b0d 100%);
+      color:#fffaf0;
+      box-shadow:inset 0 1px 3px rgba(255,255,255,.35), 0 8px 20px rgba(183,121,31,.28);
+      font-family:"IBM Plex Mono", monospace;
+      font-size:.8rem;
+    }
+
+    .nav-note{
+      color:var(--muted);
+      font-size:.95rem;
+    }
+
+    .hero{
+      padding:34px 0 18px;
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:28px;
+      align-items:stretch;
+    }
+
+    .hero-copy,
+    .hero-panel,
+    .builder,
+    .output,
+    .notes{
+      opacity:0;
+      transform:translateY(26px);
+      animation:rise .75s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    .hero-panel{animation-delay:.08s}
+    .builder{animation-delay:.15s}
+    .output{animation-delay:.22s}
+    .notes{animation-delay:.3s}
+
+    @keyframes rise{
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    h1,h2,h3{
+      font-family:"IBM Plex Mono", monospace;
+      line-height:.98;
+      margin:0;
+      letter-spacing:-.03em;
+    }
+
+    h1{
+      font-size:clamp(2.5rem, 7vw, 6.25rem);
+      max-width:11ch;
+      margin:20px 0 16px;
+    }
+
+    .lead{
+      max-width:58ch;
+      color:var(--muted);
+      font-size:clamp(1rem, 1.8vw, 1.15rem);
+      margin:0 0 26px;
+    }
+
+    .hero-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+
+    button, select, input, textarea{
+      font:inherit;
+    }
+
+    .btn{
+      border:none;
+      cursor:pointer;
+      border-radius:999px;
+      padding:14px 18px;
+      transition:transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+      will-change:transform;
+    }
+
+    .btn:active{transform:translateY(1px) scale(.99)}
+    .btn-primary{
+      background:var(--ink);
+      color:var(--paper);
+      box-shadow:0 14px 30px rgba(22,18,15,.18);
+    }
+    .btn-primary:hover{
+      transform:translateY(-2px);
+      box-shadow:0 18px 36px rgba(22,18,15,.24);
+      background:#000;
+    }
+    .btn-secondary{
+      background:rgba(255,255,255,.6);
+      color:var(--ink);
+      border:1px solid rgba(22,18,15,.1);
+      backdrop-filter:blur(10px);
+    }
+    .btn-secondary:hover{
+      transform:translateY(-2px);
+      background:#fff;
+    }
+
+    .hero-panel{
+      position:relative;
+      min-height:420px;
+      border-radius:var(--radius);
+      overflow:hidden;
+      background:
+        linear-gradient(135deg, rgba(31,77,61,.92), rgba(22,18,15,.92)),
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0));
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,.12);
+      padding:28px;
+      color:#f8f4ec;
+      display:grid;
+      align-content:space-between;
+    }
+
+    .hero-panel::before,
+    .hero-panel::after{
+      content:"";
+      position:absolute;
+      border-radius:50%;
+      filter:blur(6px);
+      opacity:.55;
+    }
+    .hero-panel::before{
+      width:260px;height:260px;
+      right:-30px;top:-20px;
+      background:radial-gradient(circle, rgba(246,208,138,.55), transparent 65%);
+    }
+    .hero-panel::after{
+      width:220px;height:220px;
+      left:-30px;bottom:-20px;
+      background:radial-gradient(circle, rgba(155,44,44,.35), transparent 65%);
+    }
+
+    .code-window{
+      position:relative;
+      z-index:1;
+      border-radius:20px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      backdrop-filter:blur(12px);
+      overflow:hidden;
+    }
+
+    .code-top{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:12px 14px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+
+    .dot{width:10px;height:10px;border-radius:50%}
+    .d1{background:#ff6b6b}.d2{background:#ffd166}.d3{background:#06d6a0}
+
+    .code-body{
+      padding:18px 18px 22px;
+      font-family:"IBM Plex Mono", monospace;
+      font-size:.92rem;
+      line-height:1.7;
+      white-space:pre-wrap;
+      color:#f8f4ec;
+    }
+
+    .mini-stats{
+      position:relative;
+      z-index:1;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+      margin-top:18px;
+    }
+
+    .mini-stats div{
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:18px;
+      padding:14px;
+      background:rgba(255,255,255,.06);
+      backdrop-filter:blur(12px);
+    }
+
+    .mini-stats strong{
+      display:block;
+      font-family:"IBM Plex Mono", monospace;
+      font-size:1.25rem;
+      margin-bottom:3px;
+    }
+
+    main{
+      padding:12px 0 48px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:28px;
+      align-items:start;
+    }
+
+    .panel{
+      background:rgba(255,250,240,.78);
+      border:1px solid rgba(22,18,15,.08);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      backdrop-filter:blur(14px);
+    }
+
+    .panel-head{
+      display:flex;
+      align-items:end;
+      justify-content:space-between;
+      gap:16px;
+      padding:22px 22px 14px;
+      border-bottom:1px solid rgba(22,18,15,.08);
+      background:linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,0));
+    }
+
+    .panel-head p{
+      margin:8px 0 0;
+      color:var(--muted);
+      max-width:56ch;
+    }
+
+    .panel-body{
+      padding:22px;
+    }
+
+    .stack{
+      display:grid;
+      gap:18px;
+    }
+
+    .field{
+      display:grid;
+      gap:8px;
+    }
+
+    label{
+      font-weight:700;
+      font-size:.95rem;
+      letter-spacing:.01em;
+    }
+
+    .hint{
+      color:var(--muted);
+      font-size:.9rem;
+    }
+
+    select,
+    input[type="text"]{
+      width:100%;
+      appearance:none;
+      border:1px solid var(--line);
+      background:#fffdf8;
+      color:var(--ink);
+      border-radius:16px;
+      padding:14px 16px;
+      outline:none;
+      transition:border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    select:focus,
+    input[type="text"]:focus{
+      border-color:var(--accent-2);
+      box-shadow:0 0 0 4px rgba(31,77,61,.12);
+    }
+
+    .checks{
+      display:grid;
+      gap:12px;
+    }
+
+    .check{
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      padding:14px 14px;
+      border:1px solid rgba(22,18,15,.08);
+      border-radius:18px;
+      background:#fffdf8;
+      transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .check:hover{
+      transform:translateY(-2px);
+      border-color:rgba(31,77,61,.3);
+      box-shadow:0 12px 24px rgba(22,18,15,.06);
+    }
+
+    .check input{
+      margin-top:3px;
+      accent-color:var(--accent-2);
+      transform:scale(1.15);
+    }
+
+    .check strong{
+      display:block;
+      margin-bottom:2px;
+    }
+
+    .actions-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      padding-top:8px;
+    }
+
+    .output pre{
+      margin:0;
+      font-family:"IBM Plex Mono", monospace;
+      font-size:.93rem;
+      line-height:1.65;
+      white-space:pre-wrap;
+      word-break:break-word;
+      color:#f7f2ea;
+    }
+
+    .output-shell{
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.18)),
+        linear-gradient(135deg, #171411, #2a241e);
+      color:#f7f2ea;
+      min-height:620px;
+    }
+
+    .output-toolbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:12px 16px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.04);
+    }
+
+    .toolbar-left{
+      display:flex;align-items:center;gap:10px;
+      color:#d9d1c7;
+      font-size:.92rem;
+    }
+
+    .filename{
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.08);
+      font-family:"IBM Plex Mono", monospace;
+      font-size:.84rem;
+    }
+
+    .output-body{
+      padding:18px;
+    }
+
+    .note-list{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:20px;
+      padding:0 0 30px;
+    }
+
+    .note{
+      padding:24px 22px;
+      border-top:1px solid rgba(22,18,15,.08);
+      display:grid;
+      gap:10px;
+    }
+
+    .note h3{
+      font-size:1.15rem;
+    }
+
+    .note p{
+      margin:0;
+      color:var(--muted);
+      max-width:58ch;
+    }
+
+    .reveal{
+      opacity:0;
+      transform:translateY(26px);
+      transition:opacity .6s ease, transform .6s ease;
+    }
+    .reveal.visible{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    @media (max-width: 980px){
+      .hero,
+      .grid,
+      .note-list{
+        grid-template-columns:1fr;
+      }
+      .hero-panel{min-height:360px}
+    }
+
+    @media (max-width: 640px){
+      nav{
+        border-radius:24px;
+        align-items:flex-start;
+        flex-direction:column;
+      }
+      .panel-head{
+        align-items:flex-start;
+        flex-direction:column;
+      }
+      .mini-stats{
+        grid-template-columns:1fr;
+      }
+      .actions-row,
+      .hero-actions{
+        flex-direction:column;
+      }
+      .btn{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <nav class="reveal visible" aria-label="Primary">
+      <div class="brand">
+        <div class="seal" aria-hidden="true">CI</div>
+        <div>Workflow Forge</div>
+      </div>
+      <div class="nav-note">Interactive GitHub Actions generator for Python, Node, or both.</div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Interactive builder</span>
+        <h1>Generate a clean workflow that actually runs.</h1>
+        <p class="lead">
+          Based on the GitHub editor context you shared, your current <code>pylint.yml</code> is failing because it mixes duplicated steps, malformed matrix syntax, and an invalid Node setup block. This builder creates a valid replacement you can paste into <code>.github/workflows/</code>.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="jumpBuilder">Build my workflow</button>
+          <button class="btn btn-secondary" id="loadSafePython">Load safe Python example</button>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="Preview of generated YAML">
+        <div class="code-window">
+          <div class="code-top">
+            <span class="dot d1"></span>
+            <span class="dot d2"></span>
+            <span class="dot d3"></span>
+          </div>
+          <div class="code-body" id="heroSnippet">name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4</div>
+        </div>
+
+        <div class="mini-stats">
+          <div>
+            <strong>2-space</strong>
+            YAML indentation
+          </div>
+          <div>
+            <strong>v4/v5</strong>
+            supported actions
+          </div>
+          <div>
+            <strong>No junk</strong>
+            empty inputs removed
+          </div>
+        </div>
+      </aside>
+    </section>
+  </header>
+
+  <main class="wrap">
+    <section class="grid">
+      <article class="panel builder reveal" id="builder">
+        <div class="panel-head">
+          <div>
+            <h2>Workflow options</h2>
+            <p>Choose what your repository needs. The output updates instantly.</p>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="stack">
+            <div class="field">
+              <label for="workflowName">Workflow name</label>
+              <input id="workflowName" type="text" value="CI" />
+              <div class="hint">Example: Pylint, Tests, CI</div>
+            </div>
+
+            <div class="field">
+              <label for="projectType">Project type</label>
+              <select id="projectType">
+                <option value="python">Python only</option>
+                <option value="node">Node only</option>
+                <option value="both">Python + Node</option>
+              </select>
+            </div>
+
+            <div class="field" id="pythonVersionField">
+              <label for="pythonVersions">Python versions</label>
+              <input id="pythonVersions" type="text" value='["3.10", "3.11", "3.12"]' />
+              <div class="hint">Enter valid YAML list content, for example: ["3.10", "3.11"]</div>
+            </div>
+
+            <div class="field" id="nodeVersionField" hidden>
+              <label for="nodeVersion">Node version</label>
+              <input id="nodeVersion" type="text" value="20" />
+              <div class="hint">Example: 18, 20, 22</div>
+            </div>
+
+            <div class="field">
+              <label>Triggers</label>
+              <div class="checks">
+                <label class="check">
+                  <input type="checkbox" id="triggerPush" checked />
+                  <span>
+                    <strong>Push</strong>
+                    Run workflow on every push.
+                  </span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="triggerPR" checked />
+                  <span>
+                    <strong>Pull request</strong>
+                    Run workflow on opened and updated pull requests.
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Python tasks</label>
+              <div class="checks">
+                <label class="check">
+                  <input type="checkbox" id="taskPylint" checked />
+                  <span>
+                    <strong>Pylint</strong>
+                    Install and run pylint on tracked Python files.
+                  </span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="taskPytest" />
+                  <span>
+                    <strong>Pytest</strong>
+                    Install and run pytest.
+                  </span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="taskRequirements" />
+                  <span>
+                    <strong>Use requirements.txt</strong>
+                    Install dependencies from <code>requirements.txt</code> if present.
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Node tasks</label>
+              <div class="checks">
+                <label class="check">
+                  <input type="checkbox" id="taskNpmInstall" />
+                  <span>
+                    <strong>npm install</strong>
+                    Install package dependencies.
+                  </span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="taskNpmTest" />
+                  <span>
+                    <strong>npm test</strong>
+                    Run Node tests.
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="actions-row">
+              <button class="btn btn-primary" id="copyYaml">Copy YAML</button>
+              <button class="btn btn-secondary" id="downloadYaml">Download file</button>
+              <button class="btn btn-secondary" id="loadFromYourCase">Load fix for your current pylint.yml</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel output reveal">
+        <div class="panel-head">
+          <div>
+            <h2>Generated YAML</h2>
+            <p>This output avoids the specific problems visible in your GitHub tab: duplicate <code>steps:</code>, broken matrix syntax, and malformed <code>setup-node</code> input blocks.</p>
+          </div>
+        </div>
+
+        <div class="output-shell">
+          <div class="output-toolbar">
+            <div class="toolbar-left">
+              <span class="dot d1"></span>
+              <span class="dot d2"></span>
+              <span class="dot d3"></span>
+              <span class="filename" id="filenameLabel">.github/workflows/ci.yml</span>
+            </div>
+            <button class="btn btn-secondary" id="formatHint">2-space YAML</button>
+          </div>
+          <div class="output-body">
+            <pre id="yamlOutput" aria-live="polite"></pre>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel notes reveal" style="margin-top:28px;">
+      <div class="panel-head">
+        <div>
+          <h2>What was wrong in your current file</h2>
+          <p>The context from your GitHub editor reveals several structural issues.</p>
+        </div>
+      </div>
+      <div class="note-list">
+        <div class="note">
+          <h3>Broken matrix list</h3>
+          <p>Your Python matrix is missing a comma between <code>"3.9"</code> and <code>"3.10"</code>. That alone breaks parsing.</p>
+        </div>
+        <div class="note">
+          <h3>Duplicated steps block</h3>
+          <p>The workflow includes one valid Python sequence, then repeats another <code>steps:</code> block inside the same job, which is invalid structure.</p>
+        </div>
+        <div class="note">
+          <h3>Malformed Node action section</h3>
+          <p>The Node step includes documentation comments and empty inputs instead of a real, minimal <code>with:</code> block.</p>
+        </div>
+        <div class="note">
+          <h3>Spacing around expressions</h3>
+          <p>You have <code>$ { matrix.python-version }</code> instead of <code>${{ matrix.python-version }}</code>. GitHub expressions must use the exact syntax.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const els = {
+      workflowName: document.getElementById('workflowName'),
+      projectType: document.getElementById('projectType'),
+      pythonVersions: document.getElementById('pythonVersions'),
+      nodeVersion: document.getElementById('nodeVersion'),
+      triggerPush: document.getElementById('triggerPush'),
+      triggerPR: document.getElementById('triggerPR'),
+      taskPylint: document.getElementById('taskPylint'),
+      taskPytest: document.getElementById('taskPytest'),
+      taskRequirements: document.getElementById('taskRequirements'),
+      taskNpmInstall: document.getElementById('taskNpmInstall'),
+      taskNpmTest: document.getElementById('taskNpmTest'),
+      yamlOutput: document.getElementById('yamlOutput'),
+      filenameLabel: document.getElementById('filenameLabel'),
+      pythonVersionField: document.getElementById('pythonVersionField'),
+      nodeVersionField: document.getElementById('nodeVersionField'),
+      heroSnippet: document.getElementById('heroSnippet')
+    };
+
+    function buildTriggers() {
+      const t = [];
+      if (els.triggerPush.checked) t.push('  push:');
+      if (els.triggerPR.checked) t.push('  pull_request:');
+      if (!t.length) t.push('  workflow_dispatch:');
+      return ['on:', ...t].join('\n');
+    }
+
+    function buildPythonJob(name) {
+      const versions = els.pythonVersions.value.trim() || '["3.11"]';
+      const installLines = [
+        'python -m pip install --upgrade pip'
+      ];
+
+      if (els.taskRequirements.checked) {
+        installLines.push('if [ -f requirements.txt ]; then pip install -r requirements.txt; fi');
+      }
+
+      if (els.taskPylint.checked) {
+        installLines.push('pip install pylint');
+      }
+
+      if (els.taskPytest.checked) {
+        installLines.push('pip install pytest');
+      }
+
+      const steps = [
+        '      - uses: actions/checkout@v4',
+        '',
+        '      - name: Set up Python ${{ matrix.python-version }}',
+        '        uses: actions/setup-python@v5',
+        '        with:',
+        '          python-version: ${{ matrix.python-version }}',
+        '',
+        '      - name: Install dependencies',
+        '        run: |',
+        ...installLines.map(line => '          ' + line)
+      ];
+
+      if (els.taskPylint.checked) {
+        steps.push(
+          '',
+          '      - name: Run pylint',
+          '        run: |',
+          "          pylint $(git ls-files '*.py')"
+        );
+      }
+
+      if (els.taskPytest.checked) {
+        steps.push(
+          '',
+          '      - name: Run pytest',
+          '        run: pytest'
+        );
+      }
+
+      if (!els.taskPylint.checked && !els.taskPytest.checked) {
+        steps.push(
+          '',
+          '      - name: Sanity check',
+          '        run: python --version'
+        );
+      }
+
+      return [
+        `  ${name}:`,
+        '    runs-on: ubuntu-latest',
+        '    strategy:',
+        '      matrix:',
+        `        python-version: ${versions}`,
+        '    steps:',
+        ...steps
+      ].join('\n');
+    }
+
+    function buildNodeJob(name) {
+      const version = els.nodeVersion.value.trim() || '20';
+      const steps = [
+        '      - uses: actions/checkout@v4',
+        '',
+        '      - name: Set up Node.js',
+        '        uses: actions/setup-node@v4',
+        '        with:',
+        `          node-version: '${version}'`
+      ];
+
+      if (els.taskNpmInstall.checked) {
+        steps.push(
+          '',
+          '      - name: Install dependencies',
+          '        run: npm install'
+        );
+      }
+
+      if (els.taskNpmTest.checked) {
+        steps.push(
+          '',
+          '      - name: Run tests',
+          '        run: npm test'
+        );
+      }
+
+      if (!els.taskNpmInstall.checked && !els.taskNpmTest.checked) {
+        steps.push(
+          '',
+          '      - name: Sanity check',
+          '        run: node --version'
+        );
+      }
+
+      return [
+        `  ${name}:`,
+        '    runs-on: ubuntu-latest',
+        '    steps:',
+        ...steps
+      ].join('\n');
+    }
+
+    function generateYaml() {
+      const workflowName = (els.workflowName.value.trim() || 'CI').replace(/\r?\n/g, ' ');
+      const type = els.projectType.value;
+
+      const jobs = [];
+      if (type === 'python') {
+        jobs.push(buildPythonJob('lint_and_test'));
+      } else if (type === 'node') {
+        jobs.push(buildNodeJob('node_ci'));
+      } else {
+        jobs.push(buildPythonJob('python_ci'));
+        jobs.push('');
+        jobs.push(buildNodeJob('node_ci'));
+      }
+
+      const yaml = [
+        `name: ${workflowName}`,
+        '',
+        buildTriggers(),
+        '',
+        'jobs:',
+        ...jobs
+      ].join('\n');
+
+      els.yamlOutput.textContent = yaml;
+      els.filenameLabel.textContent =
+        workflowName.toLowerCase().includes('pylint')
+          ? '.github/workflows/pylint.yml'
+          : '.github/workflows/ci.yml';
+
+      els.heroSnippet.textContent = yaml.split('\n').slice(0, 10).join('\n');
+      return yaml;
+    }
+
+    function refreshVisibility() {
+      const type = els.projectType.value;
+      els.pythonVersionField.hidden = type === 'node';
+      els.nodeVersionField.hidden = type === 'python';
+    }
+
+    function copyYaml() {
+      const text = generateYaml();
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyYaml');
+        const old = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => btn.textContent = old, 1200);
+      });
+    }
+
+    function downloadYaml() {
+      const text = generateYaml();
+      const blob = new Blob([text], { type: 'text/yaml;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = els.filenameLabel.textContent.split('/').pop();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function loadSafePython() {
+      els.workflowName.value = 'Pylint';
+      els.projectType.value = 'python';
+      els.pythonVersions.value = '["3.10", "3.11", "3.12"]';
+      els.triggerPush.checked = true;
+      els.triggerPR.checked = true;
+      els.taskPylint.checked = true;
+      els.taskPytest.checked = false;
+      els.taskRequirements.checked = false;
+      els.taskNpmInstall.checked = false;
+      els.taskNpmTest.checked = false;
+      refreshVisibility();
+      generateYaml();
+      document.getElementById('builder').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function loadFromYourCase() {
+      els.workflowName.value = 'Pylint';
+      els.projectType.value = 'python';
+      els.pythonVersions.value = '["3.8", "3.9", "3.10"]';
+      els.triggerPush.checked = true;
+      els.triggerPR.checked = false;
+      els.taskPylint.checked = true;
+      els.taskPytest.checked = false;
+      els.taskRequirements.checked = false;
+      els.taskNpmInstall.checked = false;
+      els.taskNpmTest.checked = false;
+      refreshVisibility();
+      generateYaml();
+    }
+
+    document.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', () => {
+        refreshVisibility();
+        generateYaml();
+      });
+      el.addEventListener('change', () => {
+        refreshVisibility();
+        generateYaml();
+      });
+    });
+
+    document.getElementById('copyYaml').addEventListener('click', copyYaml);
+    document.getElementById('downloadYaml').addEventListener('click', downloadYaml);
+    document.getElementById('loadSafePython').addEventListener('click', loadSafePython);
+    document.getElementById('loadFromYourCase').addEventListener('click', loadFromYourCase);
+    document.getElementById('jumpBuilder').addEventListener('click', () => {
+      document.getElementById('builder').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('formatHint').addEventListener('click', () => {
+      alert('YAML tip: use spaces only, usually 2 spaces per indentation level. Do not use tabs.');
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    refreshVisibility();
+    loadFromYourCase();
+  </script>
+</body>
+</html>
